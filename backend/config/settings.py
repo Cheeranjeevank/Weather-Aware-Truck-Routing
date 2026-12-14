@@ -20,6 +20,10 @@ elif DEBUG:
 else:
     ALLOWED_HOSTS = ["localhost", "127.0.0.1", ".onrender.com"]
 
+if _render_host := os.environ.get("RENDER_EXTERNAL_HOSTNAME", "").strip():
+    if _render_host not in ALLOWED_HOSTS:
+        ALLOWED_HOSTS.append(_render_host)
+
 INSTALLED_APPS = [
     "django.contrib.auth",
     "django.contrib.contenttypes",
@@ -85,6 +89,12 @@ else:
         "http://127.0.0.1:4173",
     ]
     CORS_ALLOW_ALL_ORIGINS = DEBUG
+
+_raw_cors_regexes = os.environ.get("CORS_ALLOWED_ORIGIN_REGEXES", "")
+if _raw_cors_regexes.strip():
+    CORS_ALLOWED_ORIGIN_REGEXES = [
+        r.strip() for r in _raw_cors_regexes.split(",") if r.strip()
+    ]
 
 REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": [],
