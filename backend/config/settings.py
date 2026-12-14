@@ -18,11 +18,17 @@ if _raw_hosts.strip():
 elif DEBUG:
     ALLOWED_HOSTS = ["*"]
 else:
-    ALLOWED_HOSTS = ["localhost", "127.0.0.1", ".onrender.com"]
+    ALLOWED_HOSTS = ["localhost", "127.0.0.1", ".onrender.com", ".vercel.app"]
 
-if _render_host := os.environ.get("RENDER_EXTERNAL_HOSTNAME", "").strip():
-    if _render_host not in ALLOWED_HOSTS:
-        ALLOWED_HOSTS.append(_render_host)
+for _env_host_key in (
+    "RENDER_EXTERNAL_HOSTNAME",
+    "VERCEL_URL",
+    "VERCEL_BRANCH_URL",
+    "VERCEL_PROJECT_PRODUCTION_URL",
+):
+    if _host_val := os.environ.get(_env_host_key, "").strip():
+        if _host_val not in ALLOWED_HOSTS:
+            ALLOWED_HOSTS.append(_host_val)
 
 INSTALLED_APPS = [
     "django.contrib.auth",
@@ -40,7 +46,7 @@ MIDDLEWARE = [
     "django.middleware.common.CommonMiddleware",
 ]
 
-if not DEBUG:
+if not DEBUG and (BASE_DIR / "staticfiles").is_dir():
     MIDDLEWARE.insert(1, "whitenoise.middleware.WhiteNoiseMiddleware")
 
 ROOT_URLCONF = "config.urls"
@@ -63,7 +69,7 @@ WSGI_APPLICATION = "config.wsgi.application"
 DATABASES = {
     "default": {
         "ENGINE": "django.db.backends.sqlite3",
-        "NAME": BASE_DIR / "db.sqlite3",
+        "NAME": Path("/tmp/db.sqlite3") if os.environ.get("VERCEL") else BASE_DIR / "db.sqlite3",
     }
 }
 
