@@ -2,6 +2,8 @@
 
 Full-stack dispatch decision-support application built with **Django + Django REST Framework** and **React + TypeScript + Vite + MapLibre GL JS**. It compares 3 drivable truck route alternatives using live weather forecasts, step-duration ETA interpolation, and gross load-weight safety overrides, paired with a zero-latency 0–48 hour corridor WebGL heatmap scrubber.
 
+**Live Production Deployment (Vercel Services):** https://weather-aware-truck-routing-ivory-tau.vercel.app
+
 ---
 
 ## Architecture Overview
@@ -155,11 +157,20 @@ npm run build
 
 ---
 
-## Deployment Notes (Render + Vercel)
+## Deployment Notes (Vercel & Render)
 
-This repository ships with [`render.yaml`](render.yaml) (Render Blueprint) and [`frontend/vercel.json`](frontend/vercel.json).
+This repository supports **two production deployment paths**:
 
-### Backend on Render (Web Service)
+### Option A: All-in-One on Vercel (Vercel Services — Beta)
+[`vercel.json`](vercel.json) composes both the Vite React frontend (`frontend/`) and Django REST Framework backend (`backend/`, `config.wsgi:application`) into one Vercel project using Vercel Services (currently in Beta on all plans) with zero CORS overhead:
+- `/api/*` routes directly to the Python Django service (`maxDuration: 60`).
+- `/*` serves the Vite SPA (`frontend/`).
+- Set production environment variables on Vercel: `DJANGO_DEBUG=False`, `DJANGO_SECRET_KEY`, and `DJANGO_ALLOWED_HOSTS=.vercel.app`.
+
+### Option B: Split Backend (Render) + Frontend (Vercel)
+This repository also ships with [`render.yaml`](render.yaml) (Render Blueprint) and [`frontend/vercel.json`](frontend/vercel.json).
+
+#### Backend on Render (Web Service)
 - **One-click Blueprint:** Connect the GitHub repo in Render → **New + → Blueprint** to pick up `render.yaml`, or configure manually:
   - **Root Directory:** `backend`
   - **Build Command:** `pip install -r requirements.txt && python manage.py migrate --noinput && python manage.py collectstatic --noinput`
@@ -170,7 +181,7 @@ This repository ships with [`render.yaml`](render.yaml) (Render Blueprint) and [
   - `DJANGO_ALLOWED_HOSTS`: `.onrender.com` (`RENDER_EXTERNAL_HOSTNAME` is also allowed automatically)
   - `CORS_ALLOWED_ORIGINS`: `https://<your-vercel-app>.vercel.app` (and optional `CORS_ALLOWED_ORIGIN_REGEXES` for preview URLs)
 
-### Frontend on Vercel
+#### Frontend on Vercel (Standalone)
 - **Root Directory:** `frontend` (uses `frontend/vercel.json`)
 - **Framework Preset:** Vite
 - **Build Command:** `npm run build`
